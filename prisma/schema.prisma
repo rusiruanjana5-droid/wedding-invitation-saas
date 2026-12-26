@@ -1,0 +1,115 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Invitation {
+  id            String         @id @default(cuid())
+  slug          String         @unique
+  brideName     String
+  groomName     String
+  weddingDate   DateTime
+  venueName     String
+  venueAddress  String?
+  mapsUrl       String?
+  theme         String         @default("classic-gold")
+  musicUrl      String?
+  coverImageUrl String?
+  coupleArtUrl  String?
+  message       String?
+
+  // Design customization
+  bgType        String         @default("color") // color | gradient | pattern | image
+  bgColor       String?
+  bgColor2      String?
+  bgPattern     String?        // floral | marble | gold-dust
+  bgImageUrl    String?
+  heroBackgroundUrl      String?
+  heroBackgroundOpacity  Int             @default(30)
+  bgOverlay     Float          @default(0) // 0-100 darkness overlay for image backgrounds
+  envelopeColor String?
+  waxColor      String?
+  waxText       String?
+  nameFont      String?        // playfair | great-vibes | cinzel | cormorant
+  guestFont     String?
+  bodyFont      String?
+  cardFont      String?
+  customFonts   String?        // JSON: [{name, kind: 'google'|'file', src}]
+  textColor     String?
+  accentColor   String?
+  showCountdown Boolean        @default(true)
+  showGallery   Boolean        @default(true)
+  showTimeline  Boolean        @default(true)
+  showRsvp      Boolean        @default(true)
+  fx            String         @default("off") // off | petals | sparkles
+
+  // Opening card customization
+  cardColor     String?
+  cardTitle     String?
+  cardSubtitle  String?
+  showCardNames Boolean        @default(true)
+  hideCardArt   Boolean        @default(false)
+  cardImageUrl  String?
+  cardMode      String         @default("overlay") // artwork | overlay
+  cardAspect    String         @default("3:4") // 3:4 | 4:5 | 1:1
+  cardRadius    Int            @default(16)
+  recipientName String?
+  gallery       GalleryPhoto[]
+  timeline      TimelineEvent[]
+  rsvps         Rsvp[]
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+}
+
+model GalleryPhoto {
+  id           String      @id @default(cuid())
+  invitationId String
+  invitation   Invitation  @relation(fields: [invitationId], references: [id], onDelete: Cascade)
+  url          String
+  caption      String?
+  sortOrder    Int         @default(0)
+}
+
+model TimelineEvent {
+  id           String     @id @default(cuid())
+  invitationId String
+  invitation   Invitation @relation(fields: [invitationId], references: [id], onDelete: Cascade)
+  title        String
+  description  String?
+  time         String?
+  sortOrder    Int        @default(0)
+}
+
+model CardTemplate {
+  id             String   @id @default(cuid())
+  name           String
+  envelopeColor  String?
+  flapStyle      String   @default("classic") // classic | side-tuck
+  cardBgColor    String?
+  accentColor    String?
+  waxColor       String?
+  nameFont       String?
+  coupleArtStyle String   @default("svg") // svg | custom | none
+  coupleArtUrl   String?
+  cardImageUrl   String?
+  cardMode       String        @default("overlay")
+  cardAspect     String        @default("3:4")
+  cardRadius     Int           @default(16)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
+
+model Rsvp {
+  id           String      @id @default(cuid())
+  invitationId String
+  invitation   Invitation  @relation(fields: [invitationId], references: [id], onDelete: Cascade)
+  guestName    String
+  attending    Boolean
+  guests       Int         @default(1)
+  message      String?
+  createdAt    DateTime    @default(now())
+}
