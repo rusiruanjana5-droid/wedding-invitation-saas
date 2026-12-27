@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { getTheme } from "@/lib/themes";
 import { formatWeddingDate, formatWeddingTime } from "@/lib/utils";
 import EnvelopeIntro from "./EnvelopeIntro";
+import MusicPlayer from "./MusicPlayer";
 import Countdown from "./Countdown";
 import Reveal from "./Reveal";
 import RsvpForm from "./RsvpForm";
@@ -231,7 +232,6 @@ export default async function InvitePage({ params, searchParams }: Params & { se
         groomName={inv.groomName}
         weddingDate={inv.weddingDate.toISOString()}
         venueName={inv.venueName}
-        musicUrl={inv.musicUrl}
         coverImageUrl={inv.coverImageUrl ?? inv.gallery[0]?.url ?? null}
         envelopeColor={inv.envelopeColor}
         waxColor={inv.waxColor}
@@ -248,6 +248,7 @@ export default async function InvitePage({ params, searchParams }: Params & { se
         cardRadius={inv.cardRadius}
         cardFont={cardFont || null}
       />
+      <MusicPlayer src={inv.musicUrl} slug={inv.slug} />
 
       {/* Hero */}
       <section className="relative flex min-h-dvh flex-col items-center justify-center overflow-hidden px-4 py-10 text-center sm:px-6">

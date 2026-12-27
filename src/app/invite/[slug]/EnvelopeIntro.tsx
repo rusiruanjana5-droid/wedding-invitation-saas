@@ -1,7 +1,7 @@
 "use client";
 
 import { motion, AnimatePresence } from "framer-motion";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 type Phase = "sealed" | "opening" | "revealed" | "done";
 
@@ -19,7 +19,6 @@ export default function EnvelopeIntro({
   groomName,
   weddingDate,
   venueName,
-  musicUrl,
   coverImageUrl,
   envelopeColor,
   waxColor,
@@ -40,7 +39,6 @@ export default function EnvelopeIntro({
   groomName: string;
   weddingDate: string;
   venueName: string;
-  musicUrl: string | null;
   coverImageUrl: string | null;
   envelopeColor?: string | null;
   waxColor?: string | null;
@@ -58,46 +56,13 @@ export default function EnvelopeIntro({
   cardFont?: string | null;
 }) {
   const [phase, setPhase] = useState<Phase>("sealed");
-  const [muted, setMuted] = useState(false);
-  const audioRef = useRef<HTMLAudioElement | null>(null);
   const openingRef = useRef(false);
-
-  const startMusic = useCallback(() => {
-    if (!musicUrl || audioRef.current) return;
-    try {
-      const audio = new Audio(musicUrl);
-      audio.loop = true;
-      audio.volume = 0.6;
-      audioRef.current = audio;
-      audio.play().catch(() => {});
-    } catch {
-      // Audio blocked or invalid URL — never block the envelope animation
-    }
-  }, [musicUrl]);
-
-  useEffect(() => {
-    return () => {
-      audioRef.current?.pause();
-      audioRef.current = null;
-    };
-  }, []);
-
-  const toggleMute = () => {
-    const audio = audioRef.current;
-    if (!audio) return;
-    if (muted) {
-      audio.play().catch(() => {});
-      setMuted(false);
-    } else {
-      audio.pause();
-      setMuted(true);
-    }
-  };
 
   const open = () => {
     if (openingRef.current || phase !== "sealed") return;
     openingRef.current = true;
-    startMusic();
+    // Notify the persistent MusicPlayer (mounted at page level) to start audio
+    window.dispatchEvent(new Event("invite:music:start"));
     setPhase("opening");
     // Card finishes sliding out ~2.3s in, then reveal the TAP button
     setTimeout(() => setPhase("revealed"), 2500);
@@ -361,21 +326,6 @@ export default function EnvelopeIntro({
         )}
       </AnimatePresence>
 
-      {/* Floating music toggle */}
-      <AnimatePresence>
-        {(phase === "opening" || phase === "revealed" || phase === "done") && musicUrl && (
-          <motion.button
-            initial={{ opacity: 0, scale: 0.8 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={toggleMute}
-            className="fixed bottom-6 right-6 z-[60] flex h-12 w-12 items-center justify-center rounded-full border border-[var(--line)] bg-[var(--card)]/90 text-lg shadow-lg backdrop-blur transition-transform hover:scale-105"
-            aria-label={muted ? "Unmute music" : "Mute music"}
-          >
-            {muted ? "🔇" : "🎵"}
-          </motion.button>
-        )}
-      </AnimatePresence>
     </>
   );
 }
