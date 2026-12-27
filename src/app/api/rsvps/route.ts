@@ -41,5 +41,23 @@ export async function POST(req: NextRequest) {
     },
   });
 
+  // Sync matching guest-list entry to accepted/declined
+  const norm = (s: string) => s.trim().toLowerCase().replace(/\s+/g, " ");
+  const target = norm(String(body.guestName));
+  const guests = await prisma.guest.findMany({
+    where: { invitationId: body.invitationId },
+  });
+  const match = guests.find((g) => norm(g.name) === target);
+  if (match) {
+    await prisma.guest.update({
+      where: { id: match.id },
+      data: {
+        status: body.attending ? "accepted" : "declined",
+        rsvpId: rsvp.id,
+        respondedAt: new Date(),
+      },
+    });
+  }
+
   return NextResponse.json(rsvp, { status: 201 });
 }

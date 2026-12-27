@@ -8,6 +8,7 @@ import {
   slugifyCouple,
   type InvitationInitial,
 } from "@/lib/invitation-helpers";
+import GuestList from "./[id]/GuestList";
 
 interface CustomFont {
   name: string;
@@ -381,6 +382,14 @@ export default function InvitationForm({
               placeholder="e.g. Mr. & Mrs. Perera — pre-fills personalized share links"
               onChange={(e) => set("recipientName", e.target.value)} />
           </div>
+          {invitationId && (
+            <div className="sm:col-span-2">
+              <GuestList
+                invitationId={invitationId}
+                slug={form.slug || initial?.slug || ""}
+              />
+            </div>
+          )}
         </div>
       </section>
 

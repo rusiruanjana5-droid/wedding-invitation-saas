@@ -43,16 +43,16 @@ export default function Countdown({ weddingDate }: { weddingDate: string }) {
   ];
 
   return (
-    <div className="flex justify-center gap-4 sm:gap-8">
+    <div className="mx-auto flex w-full max-w-full items-stretch justify-center gap-1.5 px-3 sm:max-w-md sm:gap-3 sm:px-6">
       {units.map((u) => (
         <div
           key={u.label}
-          className="flex min-w-20 flex-col items-center rounded-xl border border-[var(--line)] bg-[var(--card)] px-4 py-5 sm:min-w-24"
+          className="flex min-w-0 flex-1 flex-col items-center rounded-xl border border-[var(--line)] bg-[var(--card)] px-1 py-4 sm:max-w-[110px] sm:flex-none sm:px-4 sm:py-5"
         >
-          <span className="font-display text-3xl sm:text-4xl">
+          <span className="font-display text-xl leading-none sm:text-3xl">
             {u.label === "Days" ? u.value : pad(u.value)}
           </span>
-          <span className="mt-1 text-xs uppercase tracking-[0.2em] text-[var(--muted)]">
+          <span className="mt-1 whitespace-nowrap text-[10px] uppercase tracking-wider text-[var(--muted)] sm:text-xs sm:tracking-[0.2em]">
             {u.label}
           </span>
         </div>

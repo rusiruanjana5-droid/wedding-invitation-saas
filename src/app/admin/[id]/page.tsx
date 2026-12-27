@@ -74,7 +74,7 @@ export default async function EditInvitationPage({ params }: Params) {
           <InvitationForm initial={invitationToForm(inv)} invitationId={inv.id} />
         </div>
 
-        {/* Share + RSVP panel */}
+        {/* Share + Guest list + RSVP panel */}
         <aside className="space-y-6 lg:col-span-1">
           <SharePanel slug={inv.slug} defaultRecipient={inv.recipientName} />
           <div className="rounded-xl border border-slate-200 bg-white p-5">

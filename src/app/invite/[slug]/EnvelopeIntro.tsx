@@ -120,6 +120,36 @@ export default function EnvelopeIntro({
   const [artIndex, setArtIndex] = useState(0);
   const imageSrc = artCandidates[Math.min(artIndex, artCandidates.length - 1)];
 
+  // Viewport-aware stage sizing so the card never clips on short screens
+  const [vp, setVp] = useState({ w: 1280, h: 800 });
+  useEffect(() => {
+    const onResize = () =>
+      setVp({ w: window.innerWidth, h: window.innerHeight });
+    onResize();
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, []);
+
+  const wrapH = Math.max(480, Math.min(WRAP_H, vp.h - 32));
+  const wrapW = Math.min(vp.w * 0.92, 480);
+  // Sleek ~16/10 landscape envelope proportion
+  const envH = Math.max(200, Math.round(wrapW * 0.62));
+  const rim = wrapH - envH;
+  const RATIO_WH: Record<string, number> = {
+    "3:4": 4 / 3,
+    "4:5": 5 / 4,
+    "1:1": 1,
+  };
+  const ratioWH = RATIO_WH[cardAspect ?? "3:4"] ?? 4 / 3;
+  // Max card height that keeps the names strip above the rim with top margin
+  const availH = Math.max(200, rim + envH * 0.3 - 24);
+  let cardFrac = 0.78;
+  let cardHPx = wrapW * cardFrac * ratioWH;
+  if (cardHPx > availH) {
+    cardFrac *= availH / cardHPx;
+    cardHPx = availH;
+  }
+
   // Card slides from hidden inside the pocket (y:560) to half-out (y:0).
   const cardTarget = phase === "sealed" ? 750 : 0;
 
@@ -128,7 +158,7 @@ export default function EnvelopeIntro({
       <AnimatePresence>
         {visible && (
           <motion.div
-            className={`fixed inset-0 z-50 flex flex-col items-center justify-center bg-[var(--bg)] px-4 ${
+            className={`fixed inset-0 z-50 flex flex-col items-center justify-center overflow-y-auto bg-[var(--bg)] px-4 py-4 ${
               phase === "sealed" ? "cursor-pointer select-none" : ""
             }`}
             style={{ touchAction: "manipulation" }}
@@ -140,13 +170,13 @@ export default function EnvelopeIntro({
             aria-label={phase === "sealed" ? "Open invitation" : undefined}
           >
             <div
-              className="relative w-[min(88vw,500px)]"
-              style={{ height: WRAP_H }}
+              className="relative my-auto w-[min(92vw,480px)]"
+              style={{ height: wrapH }}
             >
               {/* ============ ENVELOPE (bottom-anchored) ============ */}
               <div
                 className="absolute inset-x-0 bottom-0"
-                style={{ height: ENVELOPE_H, perspective: 1400 }}
+                style={{ height: envH, perspective: 1400 }}
               >
                 {/* LAYER 1 — back of envelope */}
                 <div
@@ -158,11 +188,12 @@ export default function EnvelopeIntro({
                 <motion.div
                   className="absolute z-10"
                   style={{
-                    left: "11%",
-                    width: "78%",
-                    bottom: 240,
+                    left: `${(100 - cardFrac * 100) / 2}%`,
+                    width: `${cardFrac * 100}%`,
+                    bottom: envH * 0.7,
                     aspectRatio: ASPECT_MAP[cardAspect ?? "3:4"] ?? "3 / 4",
-                    minHeight: 560,
+                    minHeight: Math.min(560, cardHPx),
+                    maxHeight: cardHPx,
                   }}
                   initial={{ y: 750, opacity: 0 }}
                   animate={
@@ -210,7 +241,7 @@ export default function EnvelopeIntro({
                       {/* Child 2 — names footer, strictly below image */}
                       <div className="w-full shrink-0 px-4 py-3 text-center">
                         <p
-                          className="font-names whitespace-nowrap text-2xl leading-tight"
+                          className="font-names whitespace-nowrap text-lg leading-tight sm:text-2xl"
                           style={cardFont ? { fontFamily: cardFont } : undefined}
                         >
                           {cardTitle || `${brideName} & ${groomName}`}
@@ -284,7 +315,8 @@ export default function EnvelopeIntro({
                       e.stopPropagation();
                       enter();
                     }}
-                    className="tap-pulse absolute left-1/2 top-[555px] z-50 flex h-20 w-20 -translate-x-1/2 -translate-y-1/2 cursor-pointer flex-col items-center justify-center rounded-full border-2 border-[var(--card)] bg-[var(--accent)] text-[var(--card)] shadow-2xl"
+                    className="tap-pulse absolute left-1/2 z-50 flex h-16 w-16 -translate-x-1/2 -translate-y-1/2 cursor-pointer flex-col items-center justify-center rounded-full border-2 border-[var(--card)] bg-[var(--accent)] text-[var(--card)] shadow-2xl sm:h-20 sm:w-20"
+                    style={{ top: `calc(100% - ${envH / 2}px)` }}
                     aria-label="Enter invitation"
                     whileHover={{ scale: 1.08 }}
                     whileTap={{ scale: 0.94 }}

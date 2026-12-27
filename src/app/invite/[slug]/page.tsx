@@ -78,10 +78,15 @@ async function getInvitation(slug: string) {
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { slug } = await params;
-  const inv = await prisma.invitation.findUnique({
-    where: { slug },
-    include: { gallery: { take: 1, orderBy: { sortOrder: "asc" } } },
-  });
+  let inv;
+  try {
+    inv = await prisma.invitation.findUnique({
+      where: { slug },
+      include: { gallery: { take: 1, orderBy: { sortOrder: "asc" } } },
+    });
+  } catch {
+    return { title: "Wedding Invitation" };
+  }
   if (!inv) return { title: "Invitation not found" };
 
   const image =
@@ -104,10 +109,35 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   };
 }
 
+function InvitationUnavailable({ slug }: { slug: string }) {
+  return (
+    <div className="flex min-h-dvh flex-col items-center justify-center bg-[#faf7f2] px-6 text-center">
+      <p className="font-display text-2xl text-[#8a6d3b]">
+        We&apos;re having trouble loading this invitation
+      </p>
+      <p className="mt-3 max-w-sm text-sm text-stone-500">
+        The invitation service is temporarily unavailable. Please try again in
+        a moment.
+      </p>
+      <a
+        href={`/invite/${slug}`}
+        className="mt-8 rounded-full border border-stone-300 bg-white px-8 py-2.5 text-sm font-medium text-stone-700 shadow-sm transition hover:bg-stone-50"
+      >
+        Try again
+      </a>
+    </div>
+  );
+}
+
 export default async function InvitePage({ params, searchParams }: Params & { searchParams: Promise<{ guest?: string }> }) {
   const { slug } = await params;
   const { guest } = await searchParams;
-  const inv = await getInvitation(slug);
+  let inv;
+  try {
+    inv = await getInvitation(slug);
+  } catch {
+    return <InvitationUnavailable slug={slug} />;
+  }
   if (!inv) notFound();
 
   const theme = getTheme(inv.theme);
@@ -177,7 +207,7 @@ export default async function InvitePage({ params, searchParams }: Params & { se
   return (
     <div
       style={style}
-      className={`relative min-h-screen bg-[var(--bg)] bg-fixed text-[var(--ink)] ${patternClass}`}
+      className={`relative min-h-dvh overflow-x-hidden bg-[var(--bg)] bg-fixed text-[var(--ink)] ${patternClass}`}
     >
       <AmbientFx fx={fx} accentColor={inv.accentColor} />
       {customFonts.map((f) =>
@@ -220,7 +250,7 @@ export default async function InvitePage({ params, searchParams }: Params & { se
       />
 
       {/* Hero */}
-      <section className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden px-6 text-center">
+      <section className="relative flex min-h-dvh flex-col items-center justify-center overflow-hidden px-4 py-10 text-center sm:px-6">
         {inv.heroBackgroundUrl ? (
           <>
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -246,7 +276,7 @@ export default async function InvitePage({ params, searchParams }: Params & { se
           <p className="mb-6 text-sm uppercase tracking-[0.35em] text-[var(--accent)]">
             Together with their families
           </p>
-          <h1 className="font-names text-5xl leading-tight sm:text-7xl">
+          <h1 className="font-names break-words text-4xl leading-tight sm:text-6xl lg:text-7xl">
             {inv.brideName}
             <span className="mx-3 text-[var(--accent)] sm:mx-5">&amp;</span>
             {inv.groomName}
