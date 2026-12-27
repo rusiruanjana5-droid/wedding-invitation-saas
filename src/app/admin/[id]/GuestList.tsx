@@ -124,31 +124,31 @@ export default function GuestList({
 
   return (
     <div className="rounded-xl border border-slate-200 bg-white p-5">
-      <div className="flex items-center justify-between">
-        <h2 className="font-semibold text-slate-800">
+      <div className="flex items-center justify-between gap-2">
+        <h2 className="whitespace-nowrap font-semibold text-slate-800">
           Guest List / Bulk Invites ({guests.length})
         </h2>
         <button
           type="button"
           onClick={() => setShowBulk((s) => !s)}
-          className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-50"
+          className="shrink-0 whitespace-nowrap rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-50"
         >
           {showBulk ? "Close" : "+ Bulk Add"}
         </button>
       </div>
 
-      <div className="mt-3 flex gap-2">
+      <div className="mt-3 flex flex-col gap-2 sm:flex-row">
         <input
           value={name}
           onChange={(e) => setName(e.target.value)}
           onKeyDown={(e) => e.key === "Enter" && addSingle()}
           placeholder="Guest name"
-          className="flex-1 rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-indigo-500"
+          className="min-w-0 flex-1 rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-indigo-500"
         />
         <button
           type="button"
           onClick={addSingle}
-          className="rounded-lg bg-indigo-600 px-4 py-2 text-xs font-medium text-white hover:bg-indigo-700"
+          className="shrink-0 rounded-lg bg-indigo-600 px-4 py-2 text-xs font-medium text-white hover:bg-indigo-700"
         >
           Add
         </button>

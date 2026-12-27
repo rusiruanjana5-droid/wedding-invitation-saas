@@ -31,7 +31,7 @@ export default async function EditInvitationPage({ params }: Params) {
   const shareUrl = `/invite/${inv.slug}`;
 
   return (
-    <div className="mx-auto max-w-5xl px-6 py-10">
+    <div className="mx-auto max-w-5xl overflow-x-hidden px-4 py-8 sm:px-6 sm:py-10">
       <Link
         href="/admin"
         className="mb-4 inline-block text-sm text-indigo-600 hover:underline"
@@ -39,29 +39,29 @@ export default async function EditInvitationPage({ params }: Params) {
         ← Back to Invitations
       </Link>
       <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold text-slate-900">
+        <div className="min-w-0">
+          <h1 className="break-words text-2xl font-bold text-slate-900">
             {inv.brideName} &amp; {inv.groomName}
           </h1>
           <p className="mt-1 text-sm text-slate-500">
             {formatWeddingDate(inv.weddingDate)} ·{" "}
-            <Link href={shareUrl} target="_blank" className="text-indigo-600 hover:underline">
+            <Link href={shareUrl} target="_blank" className="break-all text-indigo-600 hover:underline">
               {shareUrl}
             </Link>
           </p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <Link
             href={`${shareUrl}?preview=1`}
             target="_blank"
-            className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100"
+            className="whitespace-nowrap rounded-lg border border-slate-300 px-3 py-2 text-xs font-medium text-slate-600 hover:bg-slate-100 sm:px-4 sm:py-2 sm:text-sm"
           >
             Preview
           </Link>
           <Link
             href={shareUrl}
             target="_blank"
-            className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700"
+            className="whitespace-nowrap rounded-lg bg-indigo-600 px-3 py-2 text-xs font-medium text-white hover:bg-indigo-700 sm:px-4 sm:py-2 sm:text-sm"
           >
             Open Invite
           </Link>

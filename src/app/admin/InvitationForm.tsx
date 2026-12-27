@@ -327,7 +327,7 @@ export default function InvitationForm({
   return (
     <form onSubmit={submit} className="space-y-8">
       {/* Basic info */}
-      <section className="rounded-xl border border-slate-200 bg-white p-6">
+      <section className="rounded-xl border border-slate-200 bg-white p-4 sm:p-6">
         <h2 className="mb-4 font-semibold text-slate-800">Couple &amp; Date</h2>
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
@@ -350,8 +350,8 @@ export default function InvitationForm({
           </div>
           <div>
             <label className={labelCls}>Custom Slug (URL)</label>
-            <div className="flex gap-2">
-              <input className={inputCls} value={form.slug} placeholder="auto-generated"
+            <div className="flex flex-col items-stretch gap-2 sm:flex-row sm:items-center">
+              <input className={`${inputCls} w-full min-w-0`} value={form.slug} placeholder="auto-generated"
                 onChange={(e) => {
                   setSlugManuallyEdited(true);
                   set("slug", e.target.value);
@@ -394,7 +394,7 @@ export default function InvitationForm({
       </section>
 
       {/* Venue */}
-      <section className="rounded-xl border border-slate-200 bg-white p-6">
+      <section className="rounded-xl border border-slate-200 bg-white p-4 sm:p-6">
         <h2 className="mb-4 font-semibold text-slate-800">Venue</h2>
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
@@ -416,7 +416,7 @@ export default function InvitationForm({
       </section>
 
       {/* Theme & media */}
-      <section className="rounded-xl border border-slate-200 bg-white p-6">
+      <section className="rounded-xl border border-slate-200 bg-white p-4 sm:p-6">
         <h2 className="mb-4 font-semibold text-slate-800">Design &amp; Media</h2>
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
@@ -516,7 +516,7 @@ export default function InvitationForm({
       </section>
 
       {/* ===== Design & Customization ===== */}
-      <section className="rounded-xl border border-indigo-200 bg-indigo-50/40 p-6">
+      <section className="rounded-xl border border-indigo-200 bg-indigo-50/40 p-4 sm:p-6">
         <h2 className="mb-1 font-semibold text-slate-800">Design &amp; Customization</h2>
         <p className="mb-5 text-xs text-slate-500">
           Overrides the theme preset. Leave fields empty to keep theme defaults.
@@ -863,7 +863,7 @@ export default function InvitationForm({
       </section>
 
       {/* Gallery */}
-      <section className="rounded-xl border border-slate-200 bg-white p-6">
+      <section className="rounded-xl border border-slate-200 bg-white p-4 sm:p-6">
         <div className="mb-4 flex items-center justify-between">
           <h2 className="font-semibold text-slate-800">Photo Gallery</h2>
           <button type="button"
@@ -909,7 +909,7 @@ export default function InvitationForm({
       </section>
 
       {/* Timeline */}
-      <section className="rounded-xl border border-slate-200 bg-white p-6">
+      <section className="rounded-xl border border-slate-200 bg-white p-4 sm:p-6">
         <div className="mb-4 flex items-center justify-between">
           <h2 className="font-semibold text-slate-800">Event Timeline</h2>
           <button type="button"
